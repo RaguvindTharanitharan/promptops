@@ -1,0 +1,50 @@
+service: promptops-core
+frameworkVersion: "3"
+
+provider:
+  name: aws
+  runtime: python3.10
+  region: ${env:PROMPTOPS_REGION, 'us-east-1'}
+  stage: ${opt:stage, 'dev'}
+  deploymentBucket: ${env:PROMPTOPS_BUCKET, 'promptops-deployment'}
+  iam:
+    role: ${env:PROMPTOPS_DEPLOY_ROLE}
+
+# Layer ZIP is built by scripts/build_artifacts.py before package.
+package:
+  patterns:
+    - "!**"
+    - "../dist/promptops_layer.zip"
+
+layers:
+  promptopsCore:
+    package:
+      artifact: ../dist/promptops_layer.zip
+    description: Shared promptops_core registry + prompts
+    compatibleRuntimes:
+      - python3.10
+      - python3.11
+      - python3.12
+
+resources:
+  Outputs:
+    PromptopsCoreLayerArn:
+      Value:
+        Ref: PromptopsCoreLambdaLayer
+      Export:
+        Name: ${self:service}-${self:provider.stage}-layer-arn
+      Description: ARN of the promptops_core Lambda Layer
+
+plugins:
+  - serverless-scriptable-plugin
+
+custom:
+  scriptable:
+    hooks:
+      # Build the Lambda Layer ZIP + Glue ZIP from source before packaging.
+      before:package:initialize: >-
+        python ../scripts/build_artifacts.py
+      # Upload the Glue library ZIP to S3 after deploy so Glue jobs
+      # can reference it via --extra-py-files.
+      after:deploy:finalize: >-
+        aws s3 cp ../dist/promptops_glue.zip s3://${self:provider.deploymentBucket}/glue-libraries/promptops_glue_${self:provider.stage}.zip

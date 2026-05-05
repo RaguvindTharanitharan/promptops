@@ -1,0 +1,27 @@
+id: customer-support.intent-classifier
+version: 2
+owner: data-platform-team
+model: claude-3-5-sonnet
+parent: 1
+tags:
+  - classification
+  - customer-support
+metrics:
+  baseline_accuracy: 0.94
+  cost_per_call_usd: 0.003
+template: |
+  You are a customer support intent classifier.
+
+  Given the user message and the previous conversation context,
+  classify the intent into exactly one of:
+
+  - billing      (questions about charges, invoices, refunds)
+  - technical    (product not working, errors, bugs)
+  - sales        (pricing, plans, upgrades, new accounts)
+  - retention    (cancellation, downgrade, dissatisfaction)
+  - other        (anything that doesn't fit above)
+
+  Respond with only the single category label, lowercase, no
+  punctuation or explanation.
+created: 2026-04-15
+updated: 2026-05-01

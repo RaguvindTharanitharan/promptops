@@ -1,0 +1,6 @@
+services:
+  promptops-core:
+    path: ./promptops_core
+  promptops-examples:
+    path: ./examples
+    dependsOn: promptops-core

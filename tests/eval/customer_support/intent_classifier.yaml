@@ -1,0 +1,23 @@
+prompt_id: customer-support.intent-classifier
+
+# Each case: input → expected intent.
+# The eval runner (scripts/eval_prompts.py) calls the model with each
+# input, compares the output to `expected`, computes accuracy, and
+# fails CI if accuracy drops below the prompt's declared baseline.
+cases:
+  - input: "I want to cancel my subscription, this isn't working for me"
+    expected: retention
+  - input: "Why was I charged twice on my last invoice?"
+    expected: billing
+  - input: "The app keeps crashing whenever I open the dashboard"
+    expected: technical
+  - input: "What pricing plans do you offer for teams of 50+?"
+    expected: sales
+  - input: "Hello"
+    expected: other
+  - input: "How do I downgrade my plan?"
+    expected: retention
+  - input: "Refund processing time?"
+    expected: billing
+  - input: "Login button isn't working on Safari"
+    expected: technical

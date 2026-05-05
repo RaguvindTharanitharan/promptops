@@ -1,0 +1,21 @@
+{
+  "name": "promptops",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference implementation: treating prompts as data assets",
+  "scripts": {
+    "deploy:dev": "serverless deploy --stage dev",
+    "deploy:staging": "serverless deploy --stage staging",
+    "deploy:prod": "serverless deploy --stage prod",
+    "remove:dev": "serverless remove --stage dev",
+    "logs": "serverless logs"
+  },
+  "devDependencies": {
+    "serverless": "^3.34.0",
+    "serverless-compose": "^2.0.0",
+    "serverless-scriptable-plugin": "^1.3.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

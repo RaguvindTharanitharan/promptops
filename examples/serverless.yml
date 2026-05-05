@@ -1,0 +1,59 @@
+service: promptops-examples
+frameworkVersion: "3"
+
+provider:
+  name: aws
+  runtime: python3.10
+  region: ${env:PROMPTOPS_REGION, 'us-east-1'}
+  stage: ${opt:stage, 'dev'}
+  deploymentBucket: ${env:PROMPTOPS_BUCKET, 'promptops-deployment'}
+  iam:
+    role: ${env:PROMPTOPS_DEPLOY_ROLE}
+
+package:
+  patterns:
+    - "!**"
+    - "lambda/**.py"
+
+functions:
+  hello-world:
+    handler: lambda/hello_world_lambda.handler
+    description: Demo Lambda consuming the promptops_core registry via Layer.
+    events:
+      - httpApi:
+          path: /hello
+          method: post
+    memorySize: 256
+    timeout: 15
+    layers:
+      - ${cf:promptops-core-${self:provider.stage}.PromptopsCoreLayerArn}
+
+resources:
+  Resources:
+    HelloWorldGlueJob:
+      Type: AWS::Glue::Job
+      Properties:
+        Name: hello-world-data-extractor-${self:provider.stage}
+        Role: ${env:PROMPTOPS_DEPLOY_ROLE}
+        Command:
+          Name: glueetl
+          PythonVersion: "3"
+          ScriptLocation: s3://${self:provider.deploymentBucket}/glue/${self:provider.stage}/hello_world_data_extractor.py
+        DefaultArguments:
+          "--extra-py-files": s3://${self:provider.deploymentBucket}/glue-libraries/promptops_glue_${self:provider.stage}.zip
+          "--service-name": hello-world
+          "--enable-metrics": "true"
+          "--enable-continuous-cloudwatch-log": "true"
+        GlueVersion: "4.0"
+        WorkerType: G.1X
+        NumberOfWorkers: 2
+
+plugins:
+  - serverless-scriptable-plugin
+
+custom:
+  scriptable:
+    hooks:
+      # Upload Glue script to S3 before Glue Job resource is created/updated.
+      before:deploy:resources: >-
+        aws s3 cp glue/hello_world_data_extractor.py s3://${self:provider.deploymentBucket}/glue/${self:provider.stage}/hello_world_data_extractor.py
